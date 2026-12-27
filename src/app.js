@@ -78,10 +78,10 @@
 
   /* ---------- 烟花种类选择 ---------- */
   function buildTypes() {
-    var box = $('types'), i, b;
+    var box = $('types'), i;
     for (i = 0; i < FX.TYPES.length; i++) {
       (function (t) {
-        b = doc.createElement('button');
+        var b = doc.createElement('button');
         b.type = 'button';
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', t.id === state.type ? 'true' : 'false');
