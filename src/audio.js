@@ -35,9 +35,18 @@
   function setOn(v) {
     enabled = !!v && init();
     if (!enabled) { if (master) master.gain.value = 0; return false; }
-    if (ac.state === 'suspended' && ac.resume) ac.resume();
+    resume();
     master.gain.value = 0.9;
     return true;
+  }
+
+  /* iOS 被来电/切后台打断后状态是 interrupted，只判断 suspended 会一直恢复不了 */
+  function resume() {
+    if (!enabled || !ac || !ac.resume || ac.state === 'running') return;
+    try {
+      var p = ac.resume();
+      if (p && p.catch) p.catch(function () { });
+    } catch (e) { }
   }
 
   function launch() {
@@ -128,6 +137,7 @@
   root.SND = {
     setOn: setOn,
     isOn: function () { return enabled; },
+    resume: resume,
     launch: launch,
     burst: burst,
     crackle: crackle,

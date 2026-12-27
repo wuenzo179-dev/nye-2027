@@ -58,22 +58,22 @@
   }
 
   function copyText(text, okMsg) {
-    function fallback() {
-      var ta = doc.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
-      doc.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, text.length);
-      var ok = false;
-      try { ok = doc.execCommand('copy'); } catch (e) { }
-      doc.body.removeChild(ta);
-      toast(ok ? okMsg : '复制失败，请长按文字手动复制');
-    }
+    /* 先在点击手势里同步试 execCommand：微信 iOS 上异步回调里再复制通常会失败 */
+    var ta = doc.createElement('textarea'), ok = false;
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0';
+    doc.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    try { ok = doc.execCommand('copy'); } catch (e) { }
+    doc.body.removeChild(ta);
+    if (ok) { toast(okMsg); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
-    } else fallback();
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); },
+        function () { toast('复制失败，请长按文字手动复制'); });
+    } else toast('复制失败，请长按文字手动复制');
   }
 
   /* ---------- 烟花种类选择 ---------- */
@@ -85,12 +85,18 @@
         b.type = 'button';
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', t.id === state.type ? 'true' : 'false');
+        if (t.id === state.type) b.className = 'on';
         b.textContent = t.name;
         b.addEventListener('click', function () {
           state.type = t.id;
           var all = box.querySelectorAll('button');
-          for (var j = 0; j < all.length; j++) all[j].setAttribute('aria-selected', 'false');
+          for (var j = 0; j < all.length; j++) {
+            all[j].setAttribute('aria-selected', 'false');
+            all[j].className = '';
+          }
           b.setAttribute('aria-selected', 'true');
+          b.className = 'on';
+          $('cur-name').textContent = t.name;
           fire(t.id, FX.size().w * rand(0.25, 0.75), FX.size().h * rand(0.16, 0.34));
         });
         box.appendChild(b);
@@ -108,23 +114,36 @@
   /* ---------- 交互燃放 ---------- */
   function bindPointer() {
     var hold = 0;
-    function shot(e) {
-      var x = e.clientX, y = e.clientY;
+    function down(x, y) {
       if (y > FX.horizon() * 0.97) y = FX.horizon() * 0.6;
       fire(state.type, x, y);
-    }
-    fxCanvas.addEventListener('pointerdown', function (e) {
-      if (e.button) return;
-      shot(e);
       clearInterval(hold);
       hold = setInterval(function () {
+        if (state.cardOpen || doc.hidden || state.type === 'text') return;
         fire(state.type, FX.size().w * rand(0.12, 0.88), FX.size().h * rand(0.1, 0.42));
       }, 170);
-    });
+    }
     function up() { clearInterval(hold); hold = 0; }
-    fxCanvas.addEventListener('pointerup', up);
-    fxCanvas.addEventListener('pointercancel', up);
-    fxCanvas.addEventListener('pointerleave', up);
+    state.stopHold = up;
+
+    if (root.PointerEvent) {
+      fxCanvas.addEventListener('pointerdown', function (e) { if (!e.button) down(e.clientX, e.clientY); });
+      fxCanvas.addEventListener('pointerup', up);
+      fxCanvas.addEventListener('pointercancel', up);
+      fxCanvas.addEventListener('pointerleave', up);
+    } else {
+      /* 老安卓微信内核不派发 pointer 事件，退回 touch / mouse */
+      fxCanvas.addEventListener('touchstart', function (e) {
+        var t = e.changedTouches[0];
+        if (e.cancelable) e.preventDefault();
+        if (t) down(t.clientX, t.clientY);
+      }, { passive: false });
+      fxCanvas.addEventListener('touchend', up);
+      fxCanvas.addEventListener('touchcancel', up);
+      fxCanvas.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+      fxCanvas.addEventListener('mousedown', function (e) { if (!e.button) down(e.clientX, e.clientY); });
+      root.addEventListener('mouseup', up);
+    }
     fxCanvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
@@ -140,7 +159,7 @@
 
   function autoLoop() {
     clearTimeout(state.autoTimer);
-    if (!state.auto || state.cardOpen || doc.hidden) return;
+    if (!state.auto || state.cardOpen || doc.hidden || Date.now() < (state.showUntil || 0)) return;
     autoOnce();
     var past = Date.now() >= TARGET;
     state.autoTimer = setTimeout(autoLoop, past ? rand(700, 1500) : rand(1400, 2600));
@@ -186,6 +205,8 @@
   function grandShow() {
     clearShow();
     clearTimeout(state.autoTimer);
+    state.showUntil = Date.now() + 19000;
+    state.pendingShow = false;
     var s = FX.size(), hz = FX.horizon(), cx = s.w * 0.5;
     flash();
     SND.chime();
@@ -232,8 +253,10 @@
       if (!state.blessed) {
         state.blessed = true;
         $('top').classList.add('ny');
-        $('ny').hidden = false;
-        grandShow();
+        $('ny-box').hidden = false;
+        /* 卡片开着时先不播，等用户关掉卡片再从头播，免得大秀被弹层挡住 */
+        if (state.cardOpen) state.pendingShow = true;
+        else grandShow();
       }
       return;
     }
@@ -268,28 +291,23 @@
 
   function trimEnd(s) { return String(s).replace(/[，,。.！!？?；;、\s]+$/, ''); }
 
+  /* 固定 seed 时结果只由 seed 决定：不能掺入本机去重列表，否则专属链接会失效 */
   function genBless(seed) {
     var B = root.BLESSINGS;
     if (!B) return null;
-    var R = mulberry32(seed), tries = 0, text, mode, a, b, o;
-    do {
-      mode = R();
-      if (mode < 0.52) {
-        a = B.openers[(R() * B.openers.length) | 0];
-        b = B.wishes[(R() * B.wishes.length) | 0];
-        text = trimEnd(a.s) + '，' + trimEnd(b.s) + '。';
-      } else if (mode < 0.77) {
-        o = B.solo[(R() * B.solo.length) | 0];
-        text = o.s;
-      } else {
-        o = B.puns[(R() * B.puns.length) | 0];
-        text = o.s;
-      }
-      tries++;
-    } while (state.seen.indexOf(text) >= 0 && tries < 12);
-
-    state.seen.push(text);
-    if (state.seen.length > 60) state.seen.shift();
+    var R = mulberry32(seed), text, mode, a, b, o;
+    mode = R();
+    if (mode < 0.52) {
+      a = B.openers[(R() * B.openers.length) | 0];
+      b = B.wishes[(R() * B.wishes.length) | 0];
+      text = trimEnd(a.s) + '，' + trimEnd(b.s) + '。';
+    } else if (mode < 0.77) {
+      o = B.solo[(R() * B.solo.length) | 0];
+      text = o.s;
+    } else {
+      o = B.puns[(R() * B.puns.length) | 0];
+      text = o.s;
+    }
 
     var fw = LUCKY_FW[(R() * LUCKY_FW.length) | 0];
     return {
@@ -306,6 +324,20 @@
       luck: 60 + Math.floor(R() * 40),
       no: '2027' + pad6(Math.floor(R() * 1e6))
     };
+  }
+
+  /* 新抽一条：换种子直到不与本机最近抽过的重复 */
+  function genFresh() {
+    var b = null, tries = 0;
+    do {
+      b = genBless(newSeed());
+      tries++;
+    } while (b && state.seen.indexOf(b.text) >= 0 && tries < 12);
+    if (b) {
+      state.seen.push(b.text);
+      if (state.seen.length > 60) state.seen.shift();
+    }
+    return b;
   }
 
   function renderCard(b, swap) {
@@ -326,7 +358,7 @@
     $('b-num').textContent = b.num;
     $('b-luck').textContent = b.luck + '%';
     $('b-no').textContent = b.no;
-    $('b-to').textContent = state.to || '屏幕前的你';
+    if (doc.activeElement !== $('b-to')) $('b-to').textContent = state.to || '屏幕前的你';
     $('b-tip').textContent = '';
   }
 
@@ -340,6 +372,7 @@
 
   function openOverlay(el) {
     clearTimeout(el._t);
+    el.style.pointerEvents = '';
     el.hidden = false;
     void el.offsetWidth;
     el.classList.add('show');
@@ -347,27 +380,41 @@
 
   function closeOverlay(el) {
     el.classList.remove('show');
+    el.style.pointerEvents = 'none';
     clearTimeout(el._t);
-    el._t = setTimeout(function () { el.hidden = true; }, 320);
+    el._t = setTimeout(function () { el.hidden = true; el.style.pointerEvents = ''; }, 520);
   }
 
   function newSeed() { return Math.floor(Math.random() * 900000) + 100000; }
 
+  function syncURL() {
+    try {
+      var u = new URL(root.location.href);
+      if (state.to) u.searchParams.set('to', state.to); else u.searchParams.delete('to');
+      if (state.bless) u.searchParams.set('seed', state.bless.seed); else u.searchParams.delete('seed');
+      root.history.replaceState(null, '', u.toString());
+    } catch (e) { }
+  }
+
   function openCard(first) {
-    var b = genBless(state.seed || newSeed());
+    var b = state.seed ? genBless(state.seed) : genFresh();
     if (!b) { toast('祝福加载中，请稍后再试'); return; }
+    state.seed = 0;
     state.bless = b;
     state.cardOpen = true;
     clearTimeout(state.autoTimer);
+    if (state.stopHold) state.stopHold();
     renderCard(b, !first);
     openOverlay($('card'));
     celebrate(b);
     SND.chime();
+    syncURL();
   }
 
   function closeCard() {
     state.cardOpen = false;
     closeOverlay($('card'));
+    if (state.pendingShow) grandShow();
     autoLoop();
   }
 
@@ -573,10 +620,13 @@
   }
 
   function openShot() {
+    if (state.shotBusy || !$('shot').hidden) return;
     var b = state.bless;
     if (!b) return;
     var url;
-    try { url = drawCardImage(b); } catch (e) { toast('生成图片失败，请换个浏览器试试'); return; }
+    state.shotBusy = true;
+    try { url = drawCardImage(b); } catch (e) { toast('生成图片失败，请换个浏览器试试'); state.shotBusy = false; return; }
+    state.shotBusy = false;
     var img = $('shot-img');
     img.src = url;
     $('shot-dl').href = url;
@@ -585,15 +635,18 @@
 
   /* ---------- 启动 ---------- */
   function bindUI() {
-    $('btn-bless').addEventListener('click', function () { openCard(true); });
+    $('btn-bless').addEventListener('click', function () {
+      clearTimeout(state.bootTimer);
+      if (!state.cardOpen) openCard(true);
+    });
     $('card-close').addEventListener('click', closeCard);
     $('card').addEventListener('click', function (e) { if (e.target === this) closeCard(); });
     $('shot-close').addEventListener('click', function () { closeOverlay($('shot')); });
     $('shot').addEventListener('click', function (e) { if (e.target === this) closeOverlay($('shot')); });
 
     $('b-again').addEventListener('click', function () {
-      state.seed = newSeed();
-      var b = genBless(state.seed);
+      var b = genFresh();
+      if (!b) { toast('祝福加载中，请稍后再试'); return; }
       state.bless = b;
       renderCard(b, true);
       celebrate(b);
@@ -609,14 +662,6 @@
     });
 
     var to = $('b-to');
-    function syncURL() {
-      try {
-        var u = new URL(root.location.href);
-        if (state.to) u.searchParams.set('to', state.to); else u.searchParams.delete('to');
-        if (state.bless) u.searchParams.set('seed', state.bless.seed); else u.searchParams.delete('seed');
-        root.history.replaceState(null, '', u.toString());
-      } catch (e) { }
-    }
     function syncTo() {
       var v = to.textContent.replace(/\s+/g, ' ').trim().slice(0, 10);
       state.to = v === '屏幕前的你' ? '' : v;
@@ -627,9 +672,7 @@
     to.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); to.blur(); }
     });
-    to.addEventListener('input', function () {
-      if (to.textContent.length > 10) to.textContent = to.textContent.slice(0, 10);
-    });
+    /* 不在 input 里截断：会打断中文输入法组词并让光标跳位，长度由失焦时的 syncTo 兜底 */
 
     $('btn-show').addEventListener('click', function () {
       grandShow();
@@ -685,7 +728,10 @@
 
   function boot() {
     var seen = store('nye2027_seen');
-    if (seen && seen.length) state.seen = seen.slice(-60);
+    if (Object.prototype.toString.call(seen) === '[object Array]') {
+      state.seen = seen.filter(function (x) { return typeof x === 'string'; }).slice(-60);
+    }
+    if (/MicroMessenger/i.test(navigator.userAgent)) $('shot-dl').style.display = 'none';
     readURL();
     FX.init();
     FX.start();
@@ -698,14 +744,19 @@
     autoLoop();
 
     doc.addEventListener('visibilitychange', function () {
-      if (doc.hidden) { FX.stop(); clearTimeout(state.autoTimer); }
-      else { FX.start(); autoLoop(); }
+      if (doc.hidden) {
+        FX.stop();
+        clearTimeout(state.autoTimer);
+        if (state.stopHold) state.stopHold();
+      }
+      else { FX.start(); autoLoop(); if (SND.resume) SND.resume(); }
     });
+    root.addEventListener('blur', function () { if (state.stopHold) state.stopHold(); });
     root.addEventListener('pagehide', function () { store('nye2027_seen', state.seen); });
     root.addEventListener('beforeunload', function () { store('nye2027_seen', state.seen); });
 
     if (state.seed && root.BLESSINGS) {
-      setTimeout(function () { openCard(true); }, 700);
+      state.bootTimer = setTimeout(function () { if (!state.cardOpen) openCard(true); }, 700);
     }
   }
 
