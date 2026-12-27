@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no,email=no">
+<meta name="theme-color" content="#04050d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>2027 跨年烟花 · 领一份属于你的新年祝福</title>
+<meta name="description" content="跨年夜，一起看烟花。轻点夜空点燃烟花，领取一份只属于你的 2027 新年祝福。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2027 跨年烟花 · 领一份属于你的新年祝福">
+<meta property="og:description" content="轻点夜空点燃烟花，领取一份只属于你的 2027 新年祝福。">
+<meta property="og:image" content="__OG_IMAGE__">
+<meta property="og:url" content="__OG_URL__">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060f'/%3E%3Cg stroke='%23ffd98a' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 8v12M32 44v12M8 32h12M44 32h12M15 15l8 8M41 41l8 8M49 15l-8 8M23 41l-8 8'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ff7ad9'/%3E%3C/svg%3E">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+
+<div id="stage" aria-hidden="true">
+  <canvas id="bg"></canvas>
+  <canvas id="fx"></canvas>
+  <canvas id="water"></canvas>
+  <div id="shade"></div>
+  <div id="flash"></div>
+</div>
+
+<div id="ui">
+  <header id="top">
+    <p id="cd-label">距离 2027 年还有</p>
+    <div id="cd">
+      <span class="u"><b id="cd-d">00</b><i>天</i></span>
+      <span class="sep">:</span>
+      <span class="u"><b id="cd-h">00</b><i>时</i></span>
+      <span class="sep">:</span>
+      <span class="u"><b id="cd-m">00</b><i>分</i></span>
+      <span class="sep">:</span>
+      <span class="u"><b id="cd-s">00</b><i>秒</i></span>
+    </div>
+    <h1 id="ny" hidden>2027 新年快乐</h1>
+  </header>
+
+  <p id="hint">轻点夜空，点燃一支烟花</p>
+
+  <footer id="bottom">
+    <div id="types" role="tablist" aria-label="烟花种类"></div>
+    <button id="btn-bless" class="primary" type="button">
+      <span class="sweep" aria-hidden="true"></span>
+      <span class="txt">领取新年祝福</span>
+    </button>
+    <div class="minor">
+      <button id="btn-show" type="button">零点大秀</button>
+      <button id="btn-sound" type="button" aria-pressed="false">声音 · 关</button>
+      <button id="btn-auto" type="button" aria-pressed="true">自动燃放 · 开</button>
+    </div>
+  </footer>
+</div>
+
+<section id="card" class="overlay" hidden aria-modal="true" role="dialog" aria-label="新年祝福">
+  <div class="sheet" id="sheet">
+    <button class="close" id="card-close" type="button" aria-label="关闭">&times;</button>
+    <div class="seal" id="b-title">上上签</div>
+    <p class="to">致<span id="b-to" contenteditable="true" spellcheck="false" role="textbox" aria-label="你的名字">屏幕前的你</span></p>
+    <p class="wish" id="b-text"></p>
+    <div class="yiji">
+      <div class="cell yi"><em>宜</em><span id="b-yi"></span></div>
+      <div class="cell ji"><em>忌</em><span id="b-ji"></span></div>
+    </div>
+    <ul class="lucky">
+      <li><span>幸运烟花</span><b id="b-fw"></b></li>
+      <li><span>幸运色</span><b id="b-color"></b></li>
+      <li><span>幸运物</span><b id="b-item"></b></li>
+      <li><span>幸运学科</span><b id="b-sub"></b></li>
+      <li><span>幸运数字</span><b id="b-num"></b></li>
+      <li><span>好运值</span><b id="b-luck"></b></li>
+    </ul>
+    <p class="no">No. <span id="b-no"></span></p>
+    <div class="acts">
+      <button id="b-again" class="primary sm" type="button">再抽一次</button>
+      <button id="b-save" type="button">保存卡片</button>
+      <button id="b-copy" type="button">复制祝福</button>
+    </div>
+    <p class="tip" id="b-tip"></p>
+  </div>
+</section>
+
+<section id="shot" class="overlay" hidden aria-modal="true" role="dialog" aria-label="祝福卡片图片">
+  <div class="shotbox">
+    <button class="close" id="shot-close" type="button" aria-label="关闭">&times;</button>
+    <img id="shot-img" alt="新年祝福卡片">
+    <p class="tip" id="shot-tip">长按图片保存或转发给同学</p>
+    <a id="shot-dl" class="dl" download="2027-new-year.png">下载图片</a>
+  </div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>/*__JS__*/</script>
+</body>
+</html>
