@@ -846,6 +846,13 @@
       if (!SND.isRunning()) {
         SND.resume();
         if (SND.prime) SND.prime();
+        /* 解锁是异步的：稍等一下还没跑起来，就提示用户再点一次，而不是让按钮骗人 */
+        setTimeout(function () {
+          if (state.sound && SND.isOn() && !SND.isRunning() && !state.soundHinted) {
+            state.soundHinted = true;
+            toast('再点一下屏幕，声音就会响');
+          }
+        }, 600);
       }
     }
     var unlockEvents = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'keydown'];
