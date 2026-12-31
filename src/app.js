@@ -833,22 +833,25 @@
     autoLoop();
     syncSoundBtn();
 
-    /* 声音默认开启：浏览器不允许页面自己出声，所以在第一次触摸/点击时把音频解锁 */
+    /* 声音默认开启：浏览器不允许页面自己出声，要等用户手势才能解锁。
+       微信内核只认 click / pointerup 这类事件，pointerdown 解不了锁，
+       所以这里监听所有手势事件，并且每次手势都重试，直到音频真正跑起来。 */
     function unlock() {
       if (!state.sound) return;
       if (!SND.isOn()) {
         if (!SND.setOn(true)) { state.sound = false; syncSoundBtn(); return; }
-      } else SND.resume();
-      /* 真正跑起来才移除监听：有些内核第一次手势解锁不成功，后面还要再试 */
-      if (SND.isRunning()) {
-        doc.removeEventListener('pointerdown', unlock, true);
-        doc.removeEventListener('touchend', unlock, true);
-        doc.removeEventListener('keydown', unlock, true);
+        if (SND.prime) SND.prime();
+        return;
+      }
+      if (!SND.isRunning()) {
+        SND.resume();
+        if (SND.prime) SND.prime();
       }
     }
-    doc.addEventListener('pointerdown', unlock, true);
-    doc.addEventListener('touchend', unlock, true);
-    doc.addEventListener('keydown', unlock, true);
+    var unlockEvents = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'keydown'];
+    for (var ui = 0; ui < unlockEvents.length; ui++) {
+      doc.addEventListener(unlockEvents[ui], unlock, true);
+    }
 
     doc.addEventListener('visibilitychange', function () {
       if (doc.hidden) {

@@ -249,10 +249,22 @@
     else burst(1);
   }
 
+  /* 播一个静音片段：部分老内核要真正"播放"过一次才认为音频已解锁 */
+  function prime() {
+    if (!enabled || !ac) return;
+    try {
+      var src = ac.createBufferSource();
+      src.buffer = ac.createBuffer(1, 1, 22050);
+      src.connect(ac.destination);
+      src.start(0);
+    } catch (e) { }
+  }
+
   root.SND = {
     setOn: setOn,
     isOn: function () { return enabled; },
     isRunning: function () { return !!(enabled && ac && ac.state === 'running'); },
+    prime: prime,
     resume: resume,
     play: play,
     launch: launch,
