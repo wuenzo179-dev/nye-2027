@@ -1759,6 +1759,19 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     return '各有各的频道，但也不冲突';
   }
 
+  /* 一段 0.5 秒的静音 WAV（8kHz 单声道），用来撑开微信的音频会话 */
+  function silentWav() {
+    var n = 4000, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), i, s = '', bytes;
+    function w(o, str) { for (var j = 0; j < str.length; j++) v.setUint8(o + j, str.charCodeAt(j)); }
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, n * 2, true);
+    bytes = new Uint8Array(buf);
+    for (i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return 'data:audio/wav;base64,' + root.btoa(s);
+  }
+
   function mulberry32(a) {
     return function () {
       a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -2470,7 +2483,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
       var ok = SND.setOn(state.sound);
       if (state.sound && !ok) state.sound = false;   /* 设备不支持音频时别显示成"开" */
       syncSoundBtn();
-      if (state.sound) { SND.chime(); toast('声音已开启'); }
+      if (state.sound) {
+        if (state.startLoop) state.startLoop();
+        SND.chime();
+        toast('声音已开启');
+      } else if (state.stopLoop) state.stopLoop();
     });
 
     $('btn-auto').addEventListener('click', function () { setAuto(!state.auto); });
@@ -2536,32 +2553,74 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     autoLoop();
     syncSoundBtn();
 
-    /* 声音默认开启：浏览器不允许页面自己出声，要等用户手势才能解锁。
-       微信内核只认 click / pointerup 这类事件，pointerdown 解不了锁，
-       所以这里监听所有手势事件，并且每次手势都重试，直到音频真正跑起来。 */
-    function unlock() {
-      if (!state.sound) return;
+    /* 声音默认开启。解锁音频有三条路，都试：
+       1) 微信 JSBridge 的 getNetworkType —— 微信把它当用户手势，页面加载就能解锁；
+       2) 持续循环播放一个静音 <audio> —— iOS 微信"点过屏幕也没声音"时靠它把音频会话撑开；
+       3) 监听所有手势事件并每次重试 —— 普通浏览器和安卓走这条。 */
+    var silent = null;
+    try {
+      silent = new Audio();
+      silent.loop = true;
+      silent.src = silentWav();
+    } catch (e) { silent = null; }
+
+    function startLoop() {
+      if (!silent || !state.sound || !silent.paused) return;
+      try {
+        var p = silent.play();
+        if (p && p.catch) p.catch(function () { });
+      } catch (e) { }
+    }
+
+    function stopLoop() {
+      if (!silent) return;
+      try { silent.pause(); } catch (e) { }
+    }
+    state.stopLoop = stopLoop;
+    state.startLoop = startLoop;
+
+    function tryOn() {
       if (!SND.isOn()) {
-        if (!SND.setOn(true)) { state.sound = false; syncSoundBtn(); return; }
+        if (!SND.setOn(true)) { state.sound = false; syncSoundBtn(); return false; }
         if (SND.prime) SND.prime();
-        return;
+        return true;
       }
       if (!SND.isRunning()) {
         SND.resume();
         if (SND.prime) SND.prime();
-        /* 解锁是异步的：稍等一下还没跑起来，就提示用户再点一次，而不是让按钮骗人 */
-        setTimeout(function () {
-          if (state.sound && SND.isOn() && !SND.isRunning() && !state.soundHinted) {
-            state.soundHinted = true;
-            toast('再点一下屏幕，声音就会响');
-          }
-        }, 600);
       }
+      return true;
+    }
+
+    function unlock() {
+      if (!state.sound) return;
+      if (!tryOn()) return;
+      startLoop();
+      /* 解锁是异步的：稍等一下还没跑起来，就提示用户再点一次，而不是让按钮骗人 */
+      setTimeout(function () {
+        if (state.sound && SND.isOn() && !SND.isRunning() && !state.soundHinted) {
+          state.soundHinted = true;
+          toast('再点一下屏幕，声音就会响');
+        }
+      }, 600);
     }
     var unlockEvents = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'keydown'];
     for (var ui = 0; ui < unlockEvents.length; ui++) {
       doc.addEventListener(unlockEvents[ui], unlock, true);
     }
+
+    function wxUnlock() {
+      try {
+        /* 先同步试一次：桥接调用本身可能已经算作用户手势 */
+        if (state.sound && tryOn()) startLoop();
+        WeixinJSBridge.invoke('getNetworkType', {}, function () {
+          if (!state.sound) return;
+          if (tryOn()) startLoop();
+        });
+      } catch (e) { }
+    }
+    if (typeof WeixinJSBridge === 'undefined') doc.addEventListener('WeixinJSBridgeReady', wxUnlock, false);
+    else wxUnlock();
 
     doc.addEventListener('visibilitychange', function () {
       if (doc.hidden) {
