@@ -69,6 +69,16 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
   color:transparent;-webkit-text-fill-color:transparent;
 }
 #cd .u i{margin-top:7px;font-style:normal;font-size:11px;letter-spacing:.24em;text-indent:.24em;color:var(--dim)}
+/* 归零的单位自动去掉，剩下的放大居中 */
+#cd.n3 .u{min-width:66px;min-width:clamp(54px,18vw,100px)}
+#cd.n3 .u b{font-size:50px;font-size:clamp(42px,13vw,78px)}
+#cd.n3 .sep{font-size:30px;font-size:clamp(24px,7vw,44px)}
+#cd.n2 .u{min-width:80px;min-width:clamp(66px,23vw,126px)}
+#cd.n2 .u b{font-size:62px;font-size:clamp(52px,16vw,96px)}
+#cd.n2 .sep{font-size:38px;font-size:clamp(30px,9vw,56px)}
+#cd.n1 .u{min-width:110px;min-width:clamp(96px,34vw,180px)}
+#cd.n1 .u b{font-size:88px;font-size:clamp(72px,24vw,140px)}
+#cd.n1 .u i{font-size:13px}
 #cd .sep{
   align-self:center;margin:-14px 2px 0;font-size:24px;font-size:clamp(20px,5.4vw,34px);font-weight:200;
   color:rgba(255,217,138,.38);animation:blink 1s steps(1) infinite;
@@ -93,6 +103,17 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
   text-shadow:0 1px 10px rgba(0,0,0,.8);opacity:0;animation:hint 6s ease forwards;
 }
 @keyframes hint{0%{opacity:0;transform:translateY(8px)}12%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
+
+#epi{position:absolute;left:0;right:0;top:24%;padding:0 20px;text-align:center;pointer-events:none}
+#epi p{
+  margin:0 0 14px;opacity:0;transform:translateY(14px);
+  transition:opacity .9s ease,transform .9s ease;
+  font-size:22px;font-size:clamp(20px,5.4vw,30px);line-height:1.5;letter-spacing:.06em;color:#fff8ea;
+  text-shadow:0 2px 18px rgba(0,0,0,.9),0 0 26px rgba(255,190,90,.35);
+}
+#epi p:first-child{font-size:28px;font-size:clamp(26px,7vw,40px);font-weight:700;color:#ffe2a6}
+#epi p.on{opacity:1;transform:none}
+#epi.out p{opacity:0;transition:opacity 1.2s ease}
 
 #bottom{
   position:absolute;left:0;right:0;bottom:0;
@@ -219,6 +240,32 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
 .lucky b{color:#ffe2a6;font-weight:600;text-align:right;margin-left:6px}
 
 .no{margin:12px 0 0;font-size:11px;letter-spacing:.2em;color:rgba(244,239,230,.34);font-variant-numeric:tabular-nums}
+.no b{color:#ffe2a6;font-weight:600;letter-spacing:.16em}
+
+.match{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,217,138,.16)}
+.mh{margin:0 0 8px;font-size:12px;color:var(--dim);letter-spacing:.06em}
+.mrow{display:flex}
+#m-code{
+  flex:1 1 auto;min-width:0;height:38px;padding:0 12px;border-radius:19px;
+  border:1px solid rgba(255,217,138,.35);background:rgba(255,255,255,.06);color:#fff3d6;
+  font-family:inherit;font-size:16px;letter-spacing:.2em;text-indent:.2em;text-align:center;outline:none;
+  -webkit-user-select:text;user-select:text;
+}
+#m-code::-webkit-input-placeholder{color:rgba(244,239,230,.35);letter-spacing:.06em;text-indent:0}
+#m-code:focus{border-color:#ffd98a;background:rgba(255,217,138,.1)}
+#m-go{
+  flex:0 0 auto;height:38px;padding:0 18px;margin-left:8px;border-radius:19px;
+  border:1px solid rgba(255,226,164,.6);background:rgba(255,217,138,.16);color:#fff4da;
+  font-size:13px;letter-spacing:.14em;
+}
+#m-res{margin-top:12px;padding:12px 10px;border-radius:14px;background:rgba(255,217,138,.06);border:1px solid rgba(255,217,138,.16)}
+.mpct{margin:0;font-size:13px;color:var(--dim);letter-spacing:.1em}
+.mpct b{font-size:38px;font-weight:700;color:#ffe2a6;letter-spacing:0;margin-right:2px;font-variant-numeric:tabular-nums}
+.mpct i{font-style:normal;color:#ffe2a6}
+.mver{margin:2px 0 10px;font-size:14px;color:#fff3dd}
+.mpair p{margin:0 0 8px;font-size:13px;line-height:1.6;text-align:left}
+.mpair em{display:block;font-style:normal;font-size:11px;letter-spacing:.2em;color:var(--dim);margin-bottom:2px}
+.mpair span{color:#fff8ea}
 
 .acts{display:flex;flex-wrap:wrap;margin:10px -4px 0}
 .acts button{

@@ -33,18 +33,24 @@
   <header id="top">
     <p id="cd-label">距离 2027 年还有</p>
     <div id="cd">
-      <span class="u"><b id="cd-d">00</b><i>天</i></span>
-      <span class="sep">:</span>
-      <span class="u"><b id="cd-h">00</b><i>时</i></span>
-      <span class="sep">:</span>
-      <span class="u"><b id="cd-m">00</b><i>分</i></span>
-      <span class="sep">:</span>
-      <span class="u"><b id="cd-s">00</b><i>秒</i></span>
+      <span class="u" id="cd-u-d"><b id="cd-d">00</b><i>天</i></span>
+      <span class="sep" id="cd-sep-1">:</span>
+      <span class="u" id="cd-u-h"><b id="cd-h">00</b><i>时</i></span>
+      <span class="sep" id="cd-sep-2">:</span>
+      <span class="u" id="cd-u-m"><b id="cd-m">00</b><i>分</i></span>
+      <span class="sep" id="cd-sep-3">:</span>
+      <span class="u" id="cd-u-s"><b id="cd-s">00</b><i>秒</i></span>
     </div>
     <div id="ny-box" hidden><h1 id="ny">2027 新年快乐</h1></div>
   </header>
 
   <p id="hint">轻点夜空，点燃一支烟花</p>
+
+  <div id="epi" aria-live="polite">
+    <p>欢迎来到 2027</p>
+    <p>作者 — 卡罗_Kalorio，B站同名，欢迎关注</p>
+    <p>现在，你可以继续放烟花或者领取祝福哦</p>
+  </div>
 
   <footer id="bottom">
     <p id="cur">当前烟花：<b id="cur-name">随机</b></p>
@@ -54,8 +60,8 @@
       <span class="txt">领取新年祝福</span>
     </button>
     <div class="minor">
-      <button id="btn-show" type="button">零点大秀</button>
-      <button id="btn-sound" type="button" aria-pressed="false">声音 · 关</button>
+      <button id="btn-show" type="button">零点烟花</button>
+      <button id="btn-sound" type="button" aria-pressed="true">声音 · 开</button>
       <button id="btn-auto" type="button" aria-pressed="true">自动燃放 · 开</button>
     </div>
   </footer>
@@ -79,11 +85,26 @@
       <li><span>幸运数字</span><b id="b-num"></b></li>
       <li><span>好运值</span><b id="b-luck"></b></li>
     </ul>
-    <p class="no">No. <span id="b-no"></span></p>
+    <p class="no">我的匹配码 <b id="b-code">000000</b></p>
     <div class="acts">
       <button id="b-again" class="primary sm" type="button">再抽一次</button>
       <button id="b-save" type="button">保存卡片</button>
-      <button id="b-copy" type="button">复制祝福</button>
+      <button id="b-copy" type="button">复制匹配码</button>
+    </div>
+    <div class="match">
+      <p class="mh">输入同学的匹配码，看看你们的匹配度</p>
+      <div class="mrow">
+        <input id="m-code" type="text" inputmode="numeric" autocomplete="off" placeholder="6 位匹配码" aria-label="别人的匹配码">
+        <button id="m-go" type="button">匹配</button>
+      </div>
+      <div id="m-res" hidden>
+        <p class="mpct"><b id="m-pct">0</b><i>%</i></p>
+        <p class="mver" id="m-ver"></p>
+        <div class="mpair">
+          <p><em>你的祝福</em><span id="m-mine"></span></p>
+          <p><em>TA 的祝福</em><span id="m-theirs"></span></p>
+        </div>
+      </div>
     </div>
     <p class="tip" id="b-tip"></p>
   </div>

@@ -88,6 +88,16 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
   color:transparent;-webkit-text-fill-color:transparent;
 }
 #cd .u i{margin-top:7px;font-style:normal;font-size:11px;letter-spacing:.24em;text-indent:.24em;color:var(--dim)}
+/* 归零的单位自动去掉，剩下的放大居中 */
+#cd.n3 .u{min-width:66px;min-width:clamp(54px,18vw,100px)}
+#cd.n3 .u b{font-size:50px;font-size:clamp(42px,13vw,78px)}
+#cd.n3 .sep{font-size:30px;font-size:clamp(24px,7vw,44px)}
+#cd.n2 .u{min-width:80px;min-width:clamp(66px,23vw,126px)}
+#cd.n2 .u b{font-size:62px;font-size:clamp(52px,16vw,96px)}
+#cd.n2 .sep{font-size:38px;font-size:clamp(30px,9vw,56px)}
+#cd.n1 .u{min-width:110px;min-width:clamp(96px,34vw,180px)}
+#cd.n1 .u b{font-size:88px;font-size:clamp(72px,24vw,140px)}
+#cd.n1 .u i{font-size:13px}
 #cd .sep{
   align-self:center;margin:-14px 2px 0;font-size:24px;font-size:clamp(20px,5.4vw,34px);font-weight:200;
   color:rgba(255,217,138,.38);animation:blink 1s steps(1) infinite;
@@ -112,6 +122,17 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
   text-shadow:0 1px 10px rgba(0,0,0,.8);opacity:0;animation:hint 6s ease forwards;
 }
 @keyframes hint{0%{opacity:0;transform:translateY(8px)}12%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
+
+#epi{position:absolute;left:0;right:0;top:24%;padding:0 20px;text-align:center;pointer-events:none}
+#epi p{
+  margin:0 0 14px;opacity:0;transform:translateY(14px);
+  transition:opacity .9s ease,transform .9s ease;
+  font-size:22px;font-size:clamp(20px,5.4vw,30px);line-height:1.5;letter-spacing:.06em;color:#fff8ea;
+  text-shadow:0 2px 18px rgba(0,0,0,.9),0 0 26px rgba(255,190,90,.35);
+}
+#epi p:first-child{font-size:28px;font-size:clamp(26px,7vw,40px);font-weight:700;color:#ffe2a6}
+#epi p.on{opacity:1;transform:none}
+#epi.out p{opacity:0;transition:opacity 1.2s ease}
 
 #bottom{
   position:absolute;left:0;right:0;bottom:0;
@@ -238,6 +259,32 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
 .lucky b{color:#ffe2a6;font-weight:600;text-align:right;margin-left:6px}
 
 .no{margin:12px 0 0;font-size:11px;letter-spacing:.2em;color:rgba(244,239,230,.34);font-variant-numeric:tabular-nums}
+.no b{color:#ffe2a6;font-weight:600;letter-spacing:.16em}
+
+.match{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,217,138,.16)}
+.mh{margin:0 0 8px;font-size:12px;color:var(--dim);letter-spacing:.06em}
+.mrow{display:flex}
+#m-code{
+  flex:1 1 auto;min-width:0;height:38px;padding:0 12px;border-radius:19px;
+  border:1px solid rgba(255,217,138,.35);background:rgba(255,255,255,.06);color:#fff3d6;
+  font-family:inherit;font-size:16px;letter-spacing:.2em;text-indent:.2em;text-align:center;outline:none;
+  -webkit-user-select:text;user-select:text;
+}
+#m-code::-webkit-input-placeholder{color:rgba(244,239,230,.35);letter-spacing:.06em;text-indent:0}
+#m-code:focus{border-color:#ffd98a;background:rgba(255,217,138,.1)}
+#m-go{
+  flex:0 0 auto;height:38px;padding:0 18px;margin-left:8px;border-radius:19px;
+  border:1px solid rgba(255,226,164,.6);background:rgba(255,217,138,.16);color:#fff4da;
+  font-size:13px;letter-spacing:.14em;
+}
+#m-res{margin-top:12px;padding:12px 10px;border-radius:14px;background:rgba(255,217,138,.06);border:1px solid rgba(255,217,138,.16)}
+.mpct{margin:0;font-size:13px;color:var(--dim);letter-spacing:.1em}
+.mpct b{font-size:38px;font-weight:700;color:#ffe2a6;letter-spacing:0;margin-right:2px;font-variant-numeric:tabular-nums}
+.mpct i{font-style:normal;color:#ffe2a6}
+.mver{margin:2px 0 10px;font-size:14px;color:#fff3dd}
+.mpair p{margin:0 0 8px;font-size:13px;line-height:1.6;text-align:left}
+.mpair em{display:block;font-style:normal;font-size:11px;letter-spacing:.2em;color:var(--dim);margin-bottom:2px}
+.mpair span{color:#fff8ea}
 
 .acts{display:flex;flex-wrap:wrap;margin:10px -4px 0}
 .acts button{
@@ -316,18 +363,24 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
   <header id="top">
     <p id="cd-label">距离 2027 年还有</p>
     <div id="cd">
-      <span class="u"><b id="cd-d">00</b><i>天</i></span>
-      <span class="sep">:</span>
-      <span class="u"><b id="cd-h">00</b><i>时</i></span>
-      <span class="sep">:</span>
-      <span class="u"><b id="cd-m">00</b><i>分</i></span>
-      <span class="sep">:</span>
-      <span class="u"><b id="cd-s">00</b><i>秒</i></span>
+      <span class="u" id="cd-u-d"><b id="cd-d">00</b><i>天</i></span>
+      <span class="sep" id="cd-sep-1">:</span>
+      <span class="u" id="cd-u-h"><b id="cd-h">00</b><i>时</i></span>
+      <span class="sep" id="cd-sep-2">:</span>
+      <span class="u" id="cd-u-m"><b id="cd-m">00</b><i>分</i></span>
+      <span class="sep" id="cd-sep-3">:</span>
+      <span class="u" id="cd-u-s"><b id="cd-s">00</b><i>秒</i></span>
     </div>
     <div id="ny-box" hidden><h1 id="ny">2027 新年快乐</h1></div>
   </header>
 
   <p id="hint">轻点夜空，点燃一支烟花</p>
+
+  <div id="epi" aria-live="polite">
+    <p>欢迎来到 2027</p>
+    <p>作者 — 卡罗_Kalorio，B站同名，欢迎关注</p>
+    <p>现在，你可以继续放烟花或者领取祝福哦</p>
+  </div>
 
   <footer id="bottom">
     <p id="cur">当前烟花：<b id="cur-name">随机</b></p>
@@ -337,8 +390,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
       <span class="txt">领取新年祝福</span>
     </button>
     <div class="minor">
-      <button id="btn-show" type="button">零点大秀</button>
-      <button id="btn-sound" type="button" aria-pressed="false">声音 · 关</button>
+      <button id="btn-show" type="button">零点烟花</button>
+      <button id="btn-sound" type="button" aria-pressed="true">声音 · 开</button>
       <button id="btn-auto" type="button" aria-pressed="true">自动燃放 · 开</button>
     </div>
   </footer>
@@ -362,11 +415,26 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
       <li><span>幸运数字</span><b id="b-num"></b></li>
       <li><span>好运值</span><b id="b-luck"></b></li>
     </ul>
-    <p class="no">No. <span id="b-no"></span></p>
+    <p class="no">我的匹配码 <b id="b-code">000000</b></p>
     <div class="acts">
       <button id="b-again" class="primary sm" type="button">再抽一次</button>
       <button id="b-save" type="button">保存卡片</button>
-      <button id="b-copy" type="button">复制祝福</button>
+      <button id="b-copy" type="button">复制匹配码</button>
+    </div>
+    <div class="match">
+      <p class="mh">输入同学的匹配码，看看你们的匹配度</p>
+      <div class="mrow">
+        <input id="m-code" type="text" inputmode="numeric" autocomplete="off" placeholder="6 位匹配码" aria-label="别人的匹配码">
+        <button id="m-go" type="button">匹配</button>
+      </div>
+      <div id="m-res" hidden>
+        <p class="mpct"><b id="m-pct">0</b><i>%</i></p>
+        <p class="mver" id="m-ver"></p>
+        <div class="mpair">
+          <p><em>你的祝福</em><span id="m-mine"></span></p>
+          <p><em>TA 的祝福</em><span id="m-theirs"></span></p>
+        </div>
+      </div>
     </div>
     <p class="tip" id="b-tip"></p>
   </div>
@@ -1361,7 +1429,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
   'use strict';
 
   var AC = root.AudioContext || root.webkitAudioContext;
-  var ac = null, master = null, noise = null, enabled = false, lastBurst = 0;
+  var ac = null, master = null, noise = null, enabled = false;
+  var last = {};
 
   function init() {
     if (ac) return true;
@@ -1407,95 +1476,211 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     } catch (e) { }
   }
 
-  function launch() {
-    if (!enabled) return;
-    var t = ac.currentTime;
+  function env(g, t, peak, attack, dur) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+
+  function nz(t, dur) {
     var src = ac.createBufferSource();
     src.buffer = noise;
+    src.loop = true;
+    src.start(t, Math.random() * 1.2);
+    src.stop(t + dur + 0.05);
+    return src;
+  }
+
+  function limit(name, gap) {
+    var t = ac.currentTime;
+    if (last[name] && t - last[name] < gap) return false;
+    last[name] = t;
+    return true;
+  }
+
+  /* 升空：呼啸，或带尖啸 */
+  function launch() {
+    if (!enabled || !limit('launch', 0.09)) return;
+    var t = ac.currentTime;
+    if (Math.random() < 0.35) { whistle(t); return; }
+    var src = nz(t, 0.7);
     var bp = ac.createBiquadFilter();
     bp.type = 'bandpass';
     bp.Q.value = 2.2;
     bp.frequency.setValueAtTime(380, t);
     bp.frequency.exponentialRampToValueAtTime(1700, t + 0.55);
     var g = ac.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.055, t + 0.12);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+    env(g, t, 0.055, 0.12, 0.62);
     src.connect(bp); bp.connect(g); g.connect(master);
-    src.start(t, Math.random() * 0.5, 0.7);
   }
 
+  function whistle(t) {
+    if (t === undefined) t = ac.currentTime;
+    var dur = 0.5 + Math.random() * 0.3;
+    var o = ac.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(650 + Math.random() * 250, t);
+    o.frequency.exponentialRampToValueAtTime(2100 + Math.random() * 700, t + dur);
+    var g = ac.createGain();
+    env(g, t, 0.05, 0.05, dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  /* 常规炸开：低频冲击 + 噪声 */
   function burst(size) {
-    if (!enabled) return;
-    var t = ac.currentTime;
-    if (t - lastBurst < 0.04) return;
-    lastBurst = t;
-    var k = size || 1;
+    if (!enabled || !limit('burst', 0.04)) return;
+    var t = ac.currentTime, k = size || 1;
 
     var o = ac.createOscillator();
     o.type = 'sine';
     o.frequency.setValueAtTime(150 * (1.1 - 0.2 * Math.random()), t);
     o.frequency.exponentialRampToValueAtTime(38, t + 0.4);
     var og = ac.createGain();
-    og.gain.setValueAtTime(0.0001, t);
-    og.gain.exponentialRampToValueAtTime(0.46 * k, t + 0.012);
-    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+    env(og, t, 0.46 * k, 0.012, 0.55);
     o.connect(og); og.connect(master);
     o.start(t); o.stop(t + 0.6);
 
-    var src = ac.createBufferSource();
-    src.buffer = noise;
+    var src = nz(t, 0.6);
     var lp = ac.createBiquadFilter();
     lp.type = 'lowpass';
     lp.frequency.setValueAtTime(5200, t);
     lp.frequency.exponentialRampToValueAtTime(480, t + 0.5);
     var ng = ac.createGain();
-    ng.gain.setValueAtTime(0.0001, t);
-    ng.gain.exponentialRampToValueAtTime(0.34 * k, t + 0.008);
-    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+    env(ng, t, 0.34 * k, 0.008, 0.55);
     src.connect(lp); lp.connect(ng); ng.connect(master);
-    src.start(t, Math.random() * 0.6, 0.6);
+  }
+
+  /* 大礼花：更低更长的闷响 */
+  function boom() {
+    if (!enabled || !limit('boom', 0.07)) return;
+    var t = ac.currentTime;
+
+    var o = ac.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(105 + Math.random() * 20, t);
+    o.frequency.exponentialRampToValueAtTime(26, t + 0.75);
+    var og = ac.createGain();
+    env(og, t, 0.62, 0.015, 0.95);
+    o.connect(og); og.connect(master);
+    o.start(t); o.stop(t + 1);
+
+    var src = nz(t, 0.95);
+    var lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(3200, t);
+    lp.frequency.exponentialRampToValueAtTime(240, t + 0.85);
+    var ng = ac.createGain();
+    env(ng, t, 0.42, 0.01, 0.9);
+    src.connect(lp); lp.connect(ng); ng.connect(master);
+  }
+
+  /* 小炮：几声短促的脆响 */
+  function pop() {
+    if (!enabled || !limit('pop', 0.06)) return;
+    var t = ac.currentTime, i, d;
+    for (i = 0; i < 3; i++) {
+      d = t + i * (0.03 + Math.random() * 0.05);
+      var src = nz(d, 0.13);
+      var bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 900 + Math.random() * 1500;
+      bp.Q.value = 1.2;
+      var g = ac.createGain();
+      env(g, d, 0.22, 0.004, 0.11);
+      src.connect(bp); bp.connect(g); g.connect(master);
+    }
+  }
+
+  /* 垂柳 / 锦冠：长尾的嘶嘶声 */
+  function sizzle() {
+    if (!enabled || !limit('sizzle', 0.12)) return;
+    var t = ac.currentTime, dur = 1.1 + Math.random() * 0.4;
+    var src = nz(t, dur);
+    var hp = ac.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 3600;
+    var g = ac.createGain();
+    env(g, t, 0.085, 0.06, dur);
+    src.connect(hp); hp.connect(g); g.connect(master);
+  }
+
+  /* 闪烁 / 文字：一串高音叮当 */
+  function sparkle(n) {
+    if (!enabled || !limit('sparkle', 0.15)) return;
+    var t = ac.currentTime, i, d;
+    for (i = 0; i < (n || 8); i++) {
+      d = t + Math.random() * 0.9;
+      var o = ac.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = 2200 + Math.random() * 4200;
+      var g = ac.createGain();
+      env(g, d, 0.034, 0.003, 0.09);
+      o.connect(g); g.connect(master);
+      o.start(d); o.stop(d + 0.12);
+    }
+  }
+
+  /* 流星 / 棕榈：下坠的哨音 */
+  function fall() {
+    if (!enabled || !limit('fall', 0.15)) return;
+    var t = ac.currentTime, dur = 0.9 + Math.random() * 0.4;
+    var o = ac.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(2300 + Math.random() * 500, t);
+    o.frequency.exponentialRampToValueAtTime(560, t + dur);
+    var g = ac.createGain();
+    env(g, t, 0.04, 0.04, dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
   }
 
   function crackle(n) {
-    if (!enabled) return;
+    if (!enabled || !limit('crackle', 0.12)) return;
     var t = ac.currentTime, i, d;
     for (i = 0; i < (n || 6); i++) {
       d = t + 0.05 + Math.random() * 0.5;
-      var src = ac.createBufferSource();
-      src.buffer = noise;
+      var src = nz(d, 0.08);
       var hp = ac.createBiquadFilter();
       hp.type = 'highpass';
       hp.frequency.value = 2400 + Math.random() * 3000;
       var g = ac.createGain();
-      g.gain.setValueAtTime(0.0001, d);
-      g.gain.exponentialRampToValueAtTime(0.1 + Math.random() * 0.1, d + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, d + 0.05);
+      env(g, d, 0.1 + Math.random() * 0.1, 0.004, 0.05);
       src.connect(hp); hp.connect(g); g.connect(master);
-      src.start(d, Math.random(), 0.08);
     }
   }
 
   function chime() {
-    if (!enabled) return;
+    if (!enabled || !limit('chime', 0.2)) return;
     var t = ac.currentTime, parts = [1, 2.01, 2.99, 4.2], amps = [0.28, 0.15, 0.09, 0.045], i;
     for (i = 0; i < parts.length; i++) {
       var o = ac.createOscillator();
       o.type = 'sine';
       o.frequency.value = 392 * parts[i];
       var g = ac.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(amps[i], t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6 / (1 + i * 0.5));
+      env(g, t, amps[i], 0.02, 2.6 / (1 + i * 0.5));
       o.connect(g); g.connect(master);
       o.start(t); o.stop(t + 3);
     }
   }
 
+  function play(name) {
+    if (!enabled) return;
+    if (name === 'boom') boom();
+    else if (name === 'pop') pop();
+    else if (name === 'sizzle') sizzle();
+    else if (name === 'sparkle') sparkle(8);
+    else if (name === 'fall') fall();
+    else if (name === 'whistle') whistle();
+    else burst(1);
+  }
+
   root.SND = {
     setOn: setOn,
     isOn: function () { return enabled; },
+    isRunning: function () { return !!(enabled && ac && ac.state === 'running'); },
     resume: resume,
+    play: play,
     launch: launch,
     burst: burst,
     crackle: crackle,
@@ -1527,6 +1712,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     wordIdx: 0,
     lastSec: -1,
     fpsWarm: 0,
+    sound: true,
+    cdN: 0,
     seen: []
   };
 
@@ -1537,6 +1724,28 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function pad6(n) { n = String(n); while (n.length < 6) n = '0' + n; return n; }
+
+  /* 匹配码就是祝福的种子（6 位）：同一个码永远解出同一条祝福 */
+  function normSeed(v) {
+    v = Math.abs(Math.floor(Number(v) || 0)) % 1000000;
+    return v || 1;
+  }
+
+  /* 两个人的匹配度：只由两个匹配码决定，且与先后顺序无关 */
+  function matchPct(a, b) {
+    var s = a < b ? a + '-' + b : b + '-' + a;
+    var h = 2166136261, i;
+    for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 62 + ((h >>> 0) % 38);
+  }
+
+  function matchVerdict(p) {
+    if (p >= 95) return '天生一对，默契拉满';
+    if (p >= 88) return '同频共振，合拍得很';
+    if (p >= 78) return '相处舒服，关系稳定';
+    if (p >= 70) return '有点默契，偶尔对不上电波';
+    return '各有各的频道，但也不冲突';
+  }
 
   function mulberry32(a) {
     return function () {
@@ -1708,11 +1917,15 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     for (i = 0; i < n; i++) fn(s.w * (i % 2 === 0 ? rand(0.08, 0.3) : rand(0.7, 0.92)), hz * rand(y0, y1));
   }
 
-  function grandShow() {
+  function grandShow(auto) {
     clearShow();
     clearTimeout(state.autoTimer);
     state.showUntil = Date.now() + 19000;
     state.pendingShow = false;
+    /* 重新开秀时把上一轮没播完的三行字收掉，避免定时器被清后卡在半途 */
+    var ep = $('epi'), eps = ep.getElementsByTagName('p'), k;
+    ep.classList.remove('out');
+    for (k = 0; k < eps.length; k++) eps[k].classList.remove('on');
     var s = FX.size(), hz = FX.horizon(), cx = s.w * 0.5;
     flash();
     SND.chime();
@@ -1749,7 +1962,26 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     });
     at(15400, function () { FX.rack({ n: 9, type: 'chrys' }); });
     at(16600, function () { span(8, function (x, y) { FX.burstAt(x, y, 'crackle'); }, 0.2, 0.6); FX.rack({ n: 7, type: 'palm' }); });
-    at(18500, function () { autoLoop(); });
+    at(18500, function () {
+      state.showUntil = 0;   /* 先清掉"大秀中"标记，否则 autoLoop 会被拦住，自动燃放就再也回不来了 */
+      autoLoop();
+      if (auto) showEpilogue();
+    });
+  }
+
+  /* 零点烟花放完后，三行字先后浮现，停顿一会儿再消失 */
+  function showEpilogue() {
+    var box = $('epi'), ps = box.getElementsByTagName('p'), i, gap = 1900;
+    box.classList.remove('out');
+    for (i = 0; i < ps.length; i++) ps[i].classList.remove('on');
+    for (i = 0; i < ps.length; i++) {
+      (function (p, t) { at(t, function () { p.classList.add('on'); }); })(ps[i], 400 + i * gap);
+    }
+    at(400 + ps.length * gap + 1600, function () { box.classList.add('out'); });
+    at(400 + ps.length * gap + 1600 + 1400, function () {
+      for (var j = 0; j < ps.length; j++) ps[j].classList.remove('on');
+      box.classList.remove('out');
+    });
   }
 
   /* ---------- 倒计时 ---------- */
@@ -1762,7 +1994,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
         $('ny-box').hidden = false;
         /* 卡片开着时先不播，等用户关掉卡片再从头播，免得大秀被弹层挡住 */
         if (state.cardOpen) state.pendingShow = true;
-        else grandShow();
+        else grandShow(true);
       }
       return;
     }
@@ -1775,6 +2007,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     $('cd-m').textContent = pad2(m);
     $('cd-s').textContent = pad2(s);
     var cd = $('cd');
+    /* 归零的单位去掉，剩下的放大居中 */
+    var sd = d > 0, sh = sd || h > 0, sm = sh || m > 0;
+    $('cd-u-d').hidden = !sd; $('cd-sep-1').hidden = !sd;
+    $('cd-u-h').hidden = !sh; $('cd-sep-2').hidden = !sh;
+    $('cd-u-m').hidden = !sm; $('cd-sep-3').hidden = !sm;
+    var n = sd ? 4 : sh ? 3 : sm ? 2 : 1;
+    if (n !== state.cdN) { state.cdN = n; cd.className = 'n' + n; }
     cd.classList.remove('tick');
     void cd.offsetWidth;
     cd.classList.add('tick');
@@ -1801,6 +2040,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
   function genBless(seed) {
     var B = root.BLESSINGS;
     if (!B) return null;
+    seed = normSeed(seed);
+    var code = pad6(seed);
     var R = mulberry32(seed), text, mode, a, b, o;
     mode = R();
     if (mode < 0.52) {
@@ -1818,6 +2059,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     var fw = LUCKY_FW[(R() * LUCKY_FW.length) | 0];
     return {
       seed: seed,
+      code: code,
       text: text,
       title: B.titles[(R() * B.titles.length) | 0],
       yi: B.yi[(R() * B.yi.length) | 0],
@@ -1828,7 +2070,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
       sub: B.lucky.subjects[(R() * B.lucky.subjects.length) | 0],
       num: 1 + Math.floor(R() * 99),
       luck: 60 + Math.floor(R() * 40),
-      no: '2027' + pad6(Math.floor(R() * 1e6))
+      no: '2027' + code
     };
   }
 
@@ -1863,9 +2105,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     $('b-sub').textContent = b.sub;
     $('b-num').textContent = b.num;
     $('b-luck').textContent = b.luck + '%';
-    $('b-no').textContent = b.no;
+    $('b-code').textContent = b.code;
     if (doc.activeElement !== $('b-to')) $('b-to').textContent = state.to || '屏幕前的你';
     $('b-tip').textContent = '';
+    $('m-res').hidden = true;
+    $('m-code').value = '';
   }
 
   function celebrate(b) {
@@ -1920,20 +2164,31 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
   function closeCard() {
     state.cardOpen = false;
     closeOverlay($('card'));
-    if (state.pendingShow) grandShow();
     autoLoop();
+    /* 卡片淡出约 0.5 秒，等它收完再开秀，免得开场被挡住 */
+    if (state.pendingShow) {
+      setTimeout(function () { if (!state.cardOpen) grandShow(true); }, 520);
+    }
   }
 
-  function shareLink() {
-    var b = state.bless;
-    if (!b) return '';
-    var base = root.location.href.split('?')[0].split('#')[0];
-    return base + '?seed=' + b.seed + (state.to ? '&to=' + encodeURIComponent(state.to) : '');
-  }
-
-  function blessText() {
-    var b = state.bless;
-    return '致' + (state.to || '屏幕前的你') + '：\n' + b.text + '\n—— 2027 跨年烟花 No.' + b.no;
+  /* 匹配：输入别人的 6 位匹配码，解出 TA 的祝福并算匹配度 */
+  function doMatch() {
+    var me = state.bless;
+    if (!me) return;
+    var raw = ($('m-code').value || '').replace(/\D/g, '');
+    if (raw.length > 6) raw = raw.slice(-6);
+    if (raw.length !== 6 || raw === '000000') { toast('请输入 6 位匹配码'); return; }
+    var other = genBless(parseInt(raw, 10));
+    if (!other) { toast('祝福加载中，请稍后再试'); return; }
+    if (other.code === me.code) { toast('这是你自己的匹配码，换一个试试'); return; }
+    var p = matchPct(me.code, other.code);
+    $('m-pct').textContent = p;
+    $('m-ver').textContent = matchVerdict(p);
+    $('m-mine').textContent = me.text;
+    $('m-theirs').textContent = other.text;
+    $('m-res').hidden = false;
+    try { $('m-res').scrollIntoView({ block: 'nearest' }); } catch (e) { }
+    SND.chime();
   }
 
   /* ---------- 祝福卡图片 ---------- */
@@ -2120,7 +2375,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     g.textAlign = 'center';
     g.font = '400 24px ' + F;
     g.fillStyle = 'rgba(244,239,230,.4)';
-    g.fillText('2027 跨年烟花 · No.' + b.no, Wc / 2, by + bh - 40);
+    g.fillText('2027 跨年烟花 · 匹配码 ' + b.code, Wc / 2, by + bh - 40);
 
     return c.toDataURL('image/png');
   }
@@ -2140,6 +2395,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
   }
 
   /* ---------- 启动 ---------- */
+  function syncSoundBtn() {
+    var b = $('btn-sound');
+    b.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+    b.textContent = '声音 · ' + (state.sound ? '开' : '关');
+  }
+
   function bindUI() {
     $('btn-bless').addEventListener('click', function () {
       clearTimeout(state.bootTimer);
@@ -2163,8 +2424,15 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     $('b-save').addEventListener('click', openShot);
 
     $('b-copy').addEventListener('click', function () {
-      copyText(blessText() + '\n' + shareLink(), '已复制，去群里粘贴吧');
-      $('b-tip').textContent = '这条祝福的专属链接也一起复制了，点开就是同一份祝福';
+      var b = state.bless;
+      if (!b) return;
+      copyText(b.code, '匹配码已复制，发给同学吧');
+      $('b-tip').textContent = '把匹配码发到群里，同学输入后就能看到你们的匹配度和彼此的祝福';
+    });
+
+    $('m-go').addEventListener('click', doMatch);
+    $('m-code').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); doMatch(); }
     });
 
     var to = $('b-to');
@@ -2181,16 +2449,16 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     /* 不在 input 里截断：会打断中文输入法组词并让光标跳位，长度由失焦时的 syncTo 兜底 */
 
     $('btn-show').addEventListener('click', function () {
-      grandShow();
-      toast('零点大秀 · 开始');
+      grandShow(false);
+      toast('零点烟花 · 开始');
     });
 
     $('btn-sound').addEventListener('click', function () {
-      var on = SND.setOn(!SND.isOn());
-      var b = $('btn-sound');
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.textContent = '声音 · ' + (on ? '开' : '关');
-      if (on) { SND.chime(); toast('声音已开启'); }
+      state.sound = !state.sound;
+      var ok = SND.setOn(state.sound);
+      if (state.sound && !ok) state.sound = false;   /* 设备不支持音频时别显示成"开" */
+      syncSoundBtn();
+      if (state.sound) { SND.chime(); toast('声音已开启'); }
     });
 
     $('btn-auto').addEventListener('click', function () { setAuto(!state.auto); });
@@ -2210,9 +2478,15 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
       if (t - lastSnd > 90) { lastSnd = t; SND.launch(); }
     });
     FX.on('burst', function (type, x, y, o) {
-      SND.burst(o && o.big ? 1.25 : 1);
-      if (type === 'crackle' || type === 'crossette' || type === 'palm') SND.crackle(5);
-      if (type === 'text') SND.crackle(3);
+      var big = !!(o && o.big);
+      if (type === 'meteor') { SND.play('fall'); return; }
+      if (type === 'text') { SND.play('sparkle'); SND.play('boom'); return; }
+      if (type === 'willow' || type === 'brocade') { SND.burst(big ? 1.2 : 0.9); SND.play('sizzle'); return; }
+      if (type === 'strobe') { SND.burst(0.8); SND.play('sparkle'); return; }
+      if (type === 'crackle') { SND.play('pop'); SND.crackle(6); return; }
+      if (type === 'crossette') { SND.burst(0.9); setTimeout(function () { SND.play('pop'); }, 480); return; }
+      if (type === 'palm') { SND.burst(1); SND.play('fall'); return; }
+      if (big) SND.play('boom'); else SND.burst(1);
     });
     FX.on('fps', function (fps) {
       if (state.fpsWarm < 3) { state.fpsWarm++; return; }
@@ -2248,6 +2522,24 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
     tick();
     setInterval(tick, 250);
     autoLoop();
+    syncSoundBtn();
+
+    /* 声音默认开启：浏览器不允许页面自己出声，所以在第一次触摸/点击时把音频解锁 */
+    function unlock() {
+      if (!state.sound) return;
+      if (!SND.isOn()) {
+        if (!SND.setOn(true)) { state.sound = false; syncSoundBtn(); return; }
+      } else SND.resume();
+      /* 真正跑起来才移除监听：有些内核第一次手势解锁不成功，后面还要再试 */
+      if (SND.isRunning()) {
+        doc.removeEventListener('pointerdown', unlock, true);
+        doc.removeEventListener('touchend', unlock, true);
+        doc.removeEventListener('keydown', unlock, true);
+      }
+    }
+    doc.addEventListener('pointerdown', unlock, true);
+    doc.addEventListener('touchend', unlock, true);
+    doc.addEventListener('keydown', unlock, true);
 
     doc.addEventListener('visibilitychange', function () {
       if (doc.hidden) {

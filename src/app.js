@@ -21,6 +21,8 @@
     wordIdx: 0,
     lastSec: -1,
     fpsWarm: 0,
+    sound: true,
+    cdN: 0,
     seen: []
   };
 
@@ -31,6 +33,28 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function pad6(n) { n = String(n); while (n.length < 6) n = '0' + n; return n; }
+
+  /* 匹配码就是祝福的种子（6 位）：同一个码永远解出同一条祝福 */
+  function normSeed(v) {
+    v = Math.abs(Math.floor(Number(v) || 0)) % 1000000;
+    return v || 1;
+  }
+
+  /* 两个人的匹配度：只由两个匹配码决定，且与先后顺序无关 */
+  function matchPct(a, b) {
+    var s = a < b ? a + '-' + b : b + '-' + a;
+    var h = 2166136261, i;
+    for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 62 + ((h >>> 0) % 38);
+  }
+
+  function matchVerdict(p) {
+    if (p >= 95) return '天生一对，默契拉满';
+    if (p >= 88) return '同频共振，合拍得很';
+    if (p >= 78) return '相处舒服，关系稳定';
+    if (p >= 70) return '有点默契，偶尔对不上电波';
+    return '各有各的频道，但也不冲突';
+  }
 
   function mulberry32(a) {
     return function () {
@@ -202,11 +226,15 @@
     for (i = 0; i < n; i++) fn(s.w * (i % 2 === 0 ? rand(0.08, 0.3) : rand(0.7, 0.92)), hz * rand(y0, y1));
   }
 
-  function grandShow() {
+  function grandShow(auto) {
     clearShow();
     clearTimeout(state.autoTimer);
     state.showUntil = Date.now() + 19000;
     state.pendingShow = false;
+    /* 重新开秀时把上一轮没播完的三行字收掉，避免定时器被清后卡在半途 */
+    var ep = $('epi'), eps = ep.getElementsByTagName('p'), k;
+    ep.classList.remove('out');
+    for (k = 0; k < eps.length; k++) eps[k].classList.remove('on');
     var s = FX.size(), hz = FX.horizon(), cx = s.w * 0.5;
     flash();
     SND.chime();
@@ -243,7 +271,26 @@
     });
     at(15400, function () { FX.rack({ n: 9, type: 'chrys' }); });
     at(16600, function () { span(8, function (x, y) { FX.burstAt(x, y, 'crackle'); }, 0.2, 0.6); FX.rack({ n: 7, type: 'palm' }); });
-    at(18500, function () { autoLoop(); });
+    at(18500, function () {
+      state.showUntil = 0;   /* 先清掉"大秀中"标记，否则 autoLoop 会被拦住，自动燃放就再也回不来了 */
+      autoLoop();
+      if (auto) showEpilogue();
+    });
+  }
+
+  /* 零点烟花放完后，三行字先后浮现，停顿一会儿再消失 */
+  function showEpilogue() {
+    var box = $('epi'), ps = box.getElementsByTagName('p'), i, gap = 1900;
+    box.classList.remove('out');
+    for (i = 0; i < ps.length; i++) ps[i].classList.remove('on');
+    for (i = 0; i < ps.length; i++) {
+      (function (p, t) { at(t, function () { p.classList.add('on'); }); })(ps[i], 400 + i * gap);
+    }
+    at(400 + ps.length * gap + 1600, function () { box.classList.add('out'); });
+    at(400 + ps.length * gap + 1600 + 1400, function () {
+      for (var j = 0; j < ps.length; j++) ps[j].classList.remove('on');
+      box.classList.remove('out');
+    });
   }
 
   /* ---------- 倒计时 ---------- */
@@ -256,7 +303,7 @@
         $('ny-box').hidden = false;
         /* 卡片开着时先不播，等用户关掉卡片再从头播，免得大秀被弹层挡住 */
         if (state.cardOpen) state.pendingShow = true;
-        else grandShow();
+        else grandShow(true);
       }
       return;
     }
@@ -269,6 +316,13 @@
     $('cd-m').textContent = pad2(m);
     $('cd-s').textContent = pad2(s);
     var cd = $('cd');
+    /* 归零的单位去掉，剩下的放大居中 */
+    var sd = d > 0, sh = sd || h > 0, sm = sh || m > 0;
+    $('cd-u-d').hidden = !sd; $('cd-sep-1').hidden = !sd;
+    $('cd-u-h').hidden = !sh; $('cd-sep-2').hidden = !sh;
+    $('cd-u-m').hidden = !sm; $('cd-sep-3').hidden = !sm;
+    var n = sd ? 4 : sh ? 3 : sm ? 2 : 1;
+    if (n !== state.cdN) { state.cdN = n; cd.className = 'n' + n; }
     cd.classList.remove('tick');
     void cd.offsetWidth;
     cd.classList.add('tick');
@@ -295,6 +349,8 @@
   function genBless(seed) {
     var B = root.BLESSINGS;
     if (!B) return null;
+    seed = normSeed(seed);
+    var code = pad6(seed);
     var R = mulberry32(seed), text, mode, a, b, o;
     mode = R();
     if (mode < 0.52) {
@@ -312,6 +368,7 @@
     var fw = LUCKY_FW[(R() * LUCKY_FW.length) | 0];
     return {
       seed: seed,
+      code: code,
       text: text,
       title: B.titles[(R() * B.titles.length) | 0],
       yi: B.yi[(R() * B.yi.length) | 0],
@@ -322,7 +379,7 @@
       sub: B.lucky.subjects[(R() * B.lucky.subjects.length) | 0],
       num: 1 + Math.floor(R() * 99),
       luck: 60 + Math.floor(R() * 40),
-      no: '2027' + pad6(Math.floor(R() * 1e6))
+      no: '2027' + code
     };
   }
 
@@ -357,9 +414,11 @@
     $('b-sub').textContent = b.sub;
     $('b-num').textContent = b.num;
     $('b-luck').textContent = b.luck + '%';
-    $('b-no').textContent = b.no;
+    $('b-code').textContent = b.code;
     if (doc.activeElement !== $('b-to')) $('b-to').textContent = state.to || '屏幕前的你';
     $('b-tip').textContent = '';
+    $('m-res').hidden = true;
+    $('m-code').value = '';
   }
 
   function celebrate(b) {
@@ -414,20 +473,31 @@
   function closeCard() {
     state.cardOpen = false;
     closeOverlay($('card'));
-    if (state.pendingShow) grandShow();
     autoLoop();
+    /* 卡片淡出约 0.5 秒，等它收完再开秀，免得开场被挡住 */
+    if (state.pendingShow) {
+      setTimeout(function () { if (!state.cardOpen) grandShow(true); }, 520);
+    }
   }
 
-  function shareLink() {
-    var b = state.bless;
-    if (!b) return '';
-    var base = root.location.href.split('?')[0].split('#')[0];
-    return base + '?seed=' + b.seed + (state.to ? '&to=' + encodeURIComponent(state.to) : '');
-  }
-
-  function blessText() {
-    var b = state.bless;
-    return '致' + (state.to || '屏幕前的你') + '：\n' + b.text + '\n—— 2027 跨年烟花 No.' + b.no;
+  /* 匹配：输入别人的 6 位匹配码，解出 TA 的祝福并算匹配度 */
+  function doMatch() {
+    var me = state.bless;
+    if (!me) return;
+    var raw = ($('m-code').value || '').replace(/\D/g, '');
+    if (raw.length > 6) raw = raw.slice(-6);
+    if (raw.length !== 6 || raw === '000000') { toast('请输入 6 位匹配码'); return; }
+    var other = genBless(parseInt(raw, 10));
+    if (!other) { toast('祝福加载中，请稍后再试'); return; }
+    if (other.code === me.code) { toast('这是你自己的匹配码，换一个试试'); return; }
+    var p = matchPct(me.code, other.code);
+    $('m-pct').textContent = p;
+    $('m-ver').textContent = matchVerdict(p);
+    $('m-mine').textContent = me.text;
+    $('m-theirs').textContent = other.text;
+    $('m-res').hidden = false;
+    try { $('m-res').scrollIntoView({ block: 'nearest' }); } catch (e) { }
+    SND.chime();
   }
 
   /* ---------- 祝福卡图片 ---------- */
@@ -614,7 +684,7 @@
     g.textAlign = 'center';
     g.font = '400 24px ' + F;
     g.fillStyle = 'rgba(244,239,230,.4)';
-    g.fillText('2027 跨年烟花 · No.' + b.no, Wc / 2, by + bh - 40);
+    g.fillText('2027 跨年烟花 · 匹配码 ' + b.code, Wc / 2, by + bh - 40);
 
     return c.toDataURL('image/png');
   }
@@ -634,6 +704,12 @@
   }
 
   /* ---------- 启动 ---------- */
+  function syncSoundBtn() {
+    var b = $('btn-sound');
+    b.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+    b.textContent = '声音 · ' + (state.sound ? '开' : '关');
+  }
+
   function bindUI() {
     $('btn-bless').addEventListener('click', function () {
       clearTimeout(state.bootTimer);
@@ -657,8 +733,15 @@
     $('b-save').addEventListener('click', openShot);
 
     $('b-copy').addEventListener('click', function () {
-      copyText(blessText() + '\n' + shareLink(), '已复制，去群里粘贴吧');
-      $('b-tip').textContent = '这条祝福的专属链接也一起复制了，点开就是同一份祝福';
+      var b = state.bless;
+      if (!b) return;
+      copyText(b.code, '匹配码已复制，发给同学吧');
+      $('b-tip').textContent = '把匹配码发到群里，同学输入后就能看到你们的匹配度和彼此的祝福';
+    });
+
+    $('m-go').addEventListener('click', doMatch);
+    $('m-code').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); doMatch(); }
     });
 
     var to = $('b-to');
@@ -675,16 +758,16 @@
     /* 不在 input 里截断：会打断中文输入法组词并让光标跳位，长度由失焦时的 syncTo 兜底 */
 
     $('btn-show').addEventListener('click', function () {
-      grandShow();
-      toast('零点大秀 · 开始');
+      grandShow(false);
+      toast('零点烟花 · 开始');
     });
 
     $('btn-sound').addEventListener('click', function () {
-      var on = SND.setOn(!SND.isOn());
-      var b = $('btn-sound');
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.textContent = '声音 · ' + (on ? '开' : '关');
-      if (on) { SND.chime(); toast('声音已开启'); }
+      state.sound = !state.sound;
+      var ok = SND.setOn(state.sound);
+      if (state.sound && !ok) state.sound = false;   /* 设备不支持音频时别显示成"开" */
+      syncSoundBtn();
+      if (state.sound) { SND.chime(); toast('声音已开启'); }
     });
 
     $('btn-auto').addEventListener('click', function () { setAuto(!state.auto); });
@@ -704,9 +787,15 @@
       if (t - lastSnd > 90) { lastSnd = t; SND.launch(); }
     });
     FX.on('burst', function (type, x, y, o) {
-      SND.burst(o && o.big ? 1.25 : 1);
-      if (type === 'crackle' || type === 'crossette' || type === 'palm') SND.crackle(5);
-      if (type === 'text') SND.crackle(3);
+      var big = !!(o && o.big);
+      if (type === 'meteor') { SND.play('fall'); return; }
+      if (type === 'text') { SND.play('sparkle'); SND.play('boom'); return; }
+      if (type === 'willow' || type === 'brocade') { SND.burst(big ? 1.2 : 0.9); SND.play('sizzle'); return; }
+      if (type === 'strobe') { SND.burst(0.8); SND.play('sparkle'); return; }
+      if (type === 'crackle') { SND.play('pop'); SND.crackle(6); return; }
+      if (type === 'crossette') { SND.burst(0.9); setTimeout(function () { SND.play('pop'); }, 480); return; }
+      if (type === 'palm') { SND.burst(1); SND.play('fall'); return; }
+      if (big) SND.play('boom'); else SND.burst(1);
     });
     FX.on('fps', function (fps) {
       if (state.fpsWarm < 3) { state.fpsWarm++; return; }
@@ -742,6 +831,24 @@
     tick();
     setInterval(tick, 250);
     autoLoop();
+    syncSoundBtn();
+
+    /* 声音默认开启：浏览器不允许页面自己出声，所以在第一次触摸/点击时把音频解锁 */
+    function unlock() {
+      if (!state.sound) return;
+      if (!SND.isOn()) {
+        if (!SND.setOn(true)) { state.sound = false; syncSoundBtn(); return; }
+      } else SND.resume();
+      /* 真正跑起来才移除监听：有些内核第一次手势解锁不成功，后面还要再试 */
+      if (SND.isRunning()) {
+        doc.removeEventListener('pointerdown', unlock, true);
+        doc.removeEventListener('touchend', unlock, true);
+        doc.removeEventListener('keydown', unlock, true);
+      }
+    }
+    doc.addEventListener('pointerdown', unlock, true);
+    doc.addEventListener('touchend', unlock, true);
+    doc.addEventListener('keydown', unlock, true);
 
     doc.addEventListener('visibilitychange', function () {
       if (doc.hidden) {
