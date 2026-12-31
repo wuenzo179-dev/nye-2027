@@ -720,7 +720,8 @@
   function syncSoundBtn() {
     var b = $('btn-sound');
     b.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
-    b.textContent = '声音 · ' + (state.sound ? '开' : '关');
+    /* 音频还没真正启用时别写"开"，否则按钮在骗人 */
+    b.textContent = '声音 · ' + (state.sound ? (SND.isOn() ? '开' : '待启用') : '关');
   }
 
   function bindUI() {
@@ -858,6 +859,7 @@
     try {
       silent = new Audio();
       silent.loop = true;
+      silent.addEventListener('error', function () { silent = null; }, false);
       silent.src = silentWav();
     } catch (e) { silent = null; }
 
@@ -893,13 +895,16 @@
       if (!state.sound) return;
       if (!tryOn()) return;
       startLoop();
+      syncSoundBtn();
+      if (SND.isRunning()) state.soundHinted = false;
       /* 解锁是异步的：稍等一下还没跑起来，就提示用户再点一次，而不是让按钮骗人 */
-      setTimeout(function () {
+      clearTimeout(state.hintTimer);
+      state.hintTimer = setTimeout(function () {
         if (state.sound && SND.isOn() && !SND.isRunning() && !state.soundHinted) {
           state.soundHinted = true;
           toast('再点一下屏幕，声音就会响');
         }
-      }, 600);
+      }, 1200);
     }
     var unlockEvents = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'keydown'];
     for (var ui = 0; ui < unlockEvents.length; ui++) {
@@ -907,25 +912,36 @@
     }
 
     function wxUnlock() {
+      if (!state.sound) return;
+      /* 必须在事件同步栈里先起静音循环：桥接回调是异步的，那时再 play() 会被自动播放策略拒绝 */
+      tryOn();
+      startLoop();
+      syncSoundBtn();
       try {
-        /* 先同步试一次：桥接调用本身可能已经算作用户手势 */
-        if (state.sound && tryOn()) startLoop();
         WeixinJSBridge.invoke('getNetworkType', {}, function () {
           if (!state.sound) return;
-          if (tryOn()) startLoop();
+          if (tryOn()) { startLoop(); syncSoundBtn(); }
         });
       } catch (e) { }
     }
-    if (typeof WeixinJSBridge === 'undefined') doc.addEventListener('WeixinJSBridgeReady', wxUnlock, false);
-    else wxUnlock();
+    doc.addEventListener('WeixinJSBridgeReady', wxUnlock, false);
+    if (typeof WeixinJSBridge !== 'undefined') wxUnlock();
+    root.addEventListener('load', function () {
+      if (typeof WeixinJSBridge !== 'undefined') wxUnlock();
+    });
 
     doc.addEventListener('visibilitychange', function () {
       if (doc.hidden) {
         FX.stop();
         clearTimeout(state.autoTimer);
         if (state.stopHold) state.stopHold();
+        stopLoop();
       }
-      else { FX.start(); autoLoop(); if (SND.resume) SND.resume(); }
+      else {
+        FX.start(); autoLoop();
+        if (SND.resume) SND.resume();
+        if (state.sound) { startLoop(); syncSoundBtn(); }
+      }
     });
     root.addEventListener('blur', function () { if (state.stopHold) state.stopHold(); });
     root.addEventListener('pagehide', function () { store('nye2027_seen', state.seen); });
